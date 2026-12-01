@@ -10,13 +10,24 @@ var build = "2026-11-21"
 
 func adb() (string, error) {
 	cmd := exec.Command("adb", "version")
-
 	output, err := cmd.Output()
 	if err != nil {
 		return "", fmt.Errorf("ADB Error: %w", err)
 	}
 
 	return string(output), nil
+}
+
+func battery() (string, error) {
+	cmdB := exec.Command("adb", "shell", "dumpsys", "battery")
+
+	outputB, err := cmdB.CombinedOutput()
+
+	if err != nil {
+		return "", fmt.Errorf("Battery Error: %w", err)
+	}
+
+	return string(outputB), nil
 }
 
 func start() {
@@ -26,7 +37,7 @@ func start() {
 	fmt.Println("Build: " + build)
 
 	output, err := adb()
-
+	outputb, err := battery()
 	if err != nil {
 		fmt.Println("Status ADB: Not Available")
 		fmt.Println("Error:", err)
@@ -36,6 +47,7 @@ func start() {
 	fmt.Println("Status ADB: Available")
 	fmt.Println("ADB Version:")
 	fmt.Print(output)
+	fmt.Print(outputb)
 }
 
 func main() {
