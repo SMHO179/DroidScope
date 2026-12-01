@@ -3,51 +3,160 @@ package main
 import (
 	"fmt"
 	"os/exec"
+	"strconv"
+	"strings"
 )
 
-var version = "0.1.5"
-var build = "2026-11-21"
+var version = "0.2.0"
+var build = "2026-12-01"
 
-func adb() (string, error) {
-	cmd := exec.Command("adb", "version")
-	output, err := cmd.Output()
+// Battery information structure
+type BatteryInfo struct {
+	Level       int
+	Status      int
+	Health      int
+	Temperature float64
+	Voltage     int
+}
+
+// Execute ADB command
+func runADB(args ...string) (string, error) {
+	cmd := exec.Command("adb", args...)
+
+	output, err := cmd.CombinedOutput()
 	if err != nil {
-		return "", fmt.Errorf("ADB Error: %w", err)
+		return "", fmt.Errorf("ADB Error: %w: %s", err, strings.TrimSpace(string(output)))
 	}
 
 	return string(output), nil
 }
 
-func battery() (string, error) {
-	cmdB := exec.Command("adb", "shell", "dumpsys", "battery")
+// Check ADB availability
+func adb() (string, error) {
+	return runADB("version")
+}
 
-	outputB, err := cmdB.CombinedOutput()
+// Parse battery output
+func parseBattery(data string) (BatteryInfo, error) {
+	var info BatteryInfo
 
-	if err != nil {
-		return "", fmt.Errorf("Battery Error: %w", err)
+	for _, line := range strings.Split(data, "\n") {
+		parts := strings.SplitN(line, ":", 2)
+
+		if len(parts) != 2 {
+			continue
+		}
+
+		key := strings.TrimSpace(parts[0])
+		value := strings.TrimSpace(parts[1])
+
+		switch key {
+		case "level":
+			info.Level, _ = strconv.Atoi(value)
+
+		case "status":
+			info.Status, _ = strconv.Atoi(value)
+
+		case "health":
+			info.Health, _ = strconv.Atoi(value)
+
+		case "temperature":
+			temp, err := strconv.Atoi(value)
+			if err != nil {
+				return info, fmt.Errorf("invalid temperature: %w", err)
+			}
+			info.Temperature = float64(temp) / 10
+
+		case "voltage":
+			info.Voltage, _ = strconv.Atoi(value)
+		}
 	}
 
-	return string(outputB), nil
+	return info, nil
+}
+
+// Scan battery
+func battery() (BatteryInfo, error) {
+	output, err := runADB("shell", "dumpsys", "battery")
+	if err != nil {
+		return BatteryInfo{}, err
+	}
+
+	return parseBattery(output)
+}
+
+// Convert battery status
+func batteryStatus(status int) string {
+	switch status {
+	case 2:
+		return "Charging"
+	case 3:
+		return "Discharging"
+	case 4:
+		return "Not Charging"
+	case 5:
+		return "Full"
+	default:
+		return "Unknown"
+	}
+}
+
+// Convert battery health
+func batteryHealth(health int) string {
+	switch health {
+	case 2:
+		return "Good"
+	case 3:
+		return "Overheat"
+	case 4:
+		return "Dead"
+	case 5:
+		return "Over Voltage"
+	case 6:
+		return "Unspecified Failure"
+	case 7:
+		return "Cold"
+	default:
+		return "Unknown"
+	}
 }
 
 func start() {
-	fmt.Println("DroidScope v" + version)
+	fmt.Println("================================")
+	fmt.Println("       DroidScope v" + version)
+	fmt.Println("================================")
 	fmt.Println("Developed by: @SMHO179")
 	fmt.Println("Language: Go")
-	fmt.Println("Build: " + build)
+	fmt.Println("Build:", build)
 
-	output, err := adb()
-	outputb, err := battery()
+	// ADB check
+	adbVersion, err := adb()
 	if err != nil {
-		fmt.Println("Status ADB: Not Available")
+		fmt.Println("\nADB Status: Not Available")
 		fmt.Println("Error:", err)
 		return
 	}
 
-	fmt.Println("Status ADB: Available")
-	fmt.Println("ADB Version:")
-	fmt.Print(output)
-	fmt.Print(outputb)
+	fmt.Println("\n[ ADB ]")
+	fmt.Println("Status: Available")
+	fmt.Print(adbVersion)
+
+	// Battery scan
+	info, err := battery()
+	if err != nil {
+		fmt.Println("Battery Scan Failed:", err)
+		return
+	}
+
+	fmt.Println("\n[ BATTERY ]")
+	fmt.Printf("Level:       %d%%\n", info.Level)
+	fmt.Printf("Status:      %s\n", batteryStatus(info.Status))
+	fmt.Printf("Health:      %s\n", batteryHealth(info.Health))
+	fmt.Printf("Temperature: %.1f C\n", info.Temperature)
+	fmt.Printf("Voltage:     %d mV\n", info.Voltage)
+
+	fmt.Println("\n================================")
+	fmt.Println("Scan completed successfully.")
 }
 
 func main() {
