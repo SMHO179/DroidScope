@@ -1,2 +1,0 @@
-# DroidScope
-adb project 
