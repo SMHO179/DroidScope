@@ -159,6 +159,7 @@ func start() {
 	fmt.Println("Scan completed successfully.")
 }
 
+// /ohhhhhhhh
 func main() {
 	start()
 }
