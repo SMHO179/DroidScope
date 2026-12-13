@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-var version = "0.2.0"
+var version = "0.2.1"
 var build = "2026-12-01"
 
 // اطلاعات مربوط به باتری گوشی
