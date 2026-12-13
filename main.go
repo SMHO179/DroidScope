@@ -10,7 +10,7 @@ import (
 var version = "0.2.0"
 var build = "2026-12-01"
 
-// Battery information structure
+// اطلاعات مربوط به باتری گوشی
 type BatteryInfo struct {
 	Level       int
 	Status      int
@@ -19,7 +19,7 @@ type BatteryInfo struct {
 	Voltage     int
 }
 
-// Execute ADB command
+// دستور ADB رو اجرا می‌کنه و خروجی رو برمی‌گردونه
 func runADB(args ...string) (string, error) {
 	cmd := exec.Command("adb", args...)
 
@@ -31,12 +31,12 @@ func runADB(args ...string) (string, error) {
 	return string(output), nil
 }
 
-// Check ADB availability
+// بررسی می‌کنه که ADB در دسترس باشه
 func adb() (string, error) {
 	return runADB("version")
 }
 
-// Parse battery output
+// اطلاعات باتری رو از خروجی ADB استخراج می‌کنه
 func parseBattery(data string) (BatteryInfo, error) {
 	var info BatteryInfo
 
@@ -75,7 +75,7 @@ func parseBattery(data string) (BatteryInfo, error) {
 	return info, nil
 }
 
-// Scan battery
+// اطلاعات باتری گوشی رو با ADB می‌گیره
 func battery() (BatteryInfo, error) {
 	output, err := runADB("shell", "dumpsys", "battery")
 	if err != nil {
@@ -85,7 +85,7 @@ func battery() (BatteryInfo, error) {
 	return parseBattery(output)
 }
 
-// Convert battery status
+// کد وضعیت باتری رو به متن قابل فهم تبدیل می‌کنه
 func batteryStatus(status int) string {
 	switch status {
 	case 2:
@@ -101,7 +101,7 @@ func batteryStatus(status int) string {
 	}
 }
 
-// Convert battery health
+// کد سلامت باتری رو به متن قابل فهم تبدیل می‌کنه
 func batteryHealth(health int) string {
 	switch health {
 	case 2:
@@ -129,7 +129,7 @@ func start() {
 	fmt.Println("Language: Go")
 	fmt.Println("Build:", build)
 
-	// ADB check
+	// اول مطمئن می‌شیم ADB درست کار می‌کنه
 	adbVersion, err := adb()
 	if err != nil {
 		fmt.Println("\nADB Status: Not Available")
@@ -141,7 +141,7 @@ func start() {
 	fmt.Println("Status: Available")
 	fmt.Print(adbVersion)
 
-	// Battery scan
+	// اطلاعات باتری رو از گوشی می‌گیریم
 	info, err := battery()
 	if err != nil {
 		fmt.Println("Battery Scan Failed:", err)
@@ -159,7 +159,7 @@ func start() {
 	fmt.Println("Scan completed successfully.")
 }
 
-// /ohhhhhhhh
+// نقطه شروع برنامه
 func main() {
 	start()
 }
