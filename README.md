@@ -5,22 +5,22 @@
 ![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?style=flat&logo=android&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-blue?style=flat)
 
-A lightweight Android device inspection tool built with Go and ADB.
+ابزاری سبک برای بررسی و دریافت اطلاعات دستگاه‌های اندرویدی با استفاده از Go و ADB.
 
-### Features
+### قابلیت‌ها
 
-- ADB availability check
-- Battery information
-- Battery status and health
-- Temperature and voltage monitoring
+- بررسی در دسترس بودن ADB
+- دریافت اطلاعات باتری
+- نمایش وضعیت و سلامت باتری
+- نمایش دما و ولتاژ باتری
 
-### Requirements
+### پیش‌نیازها
 
 - [Go](https://go.dev/dl/)
 - [Android Debug Bridge (ADB)](https://developer.android.com/tools/adb)
-- USB debugging enabled on your Android device
+- فعال بودن USB Debugging در دستگاه اندرویدی
 
-### Usage
+### اجرا
 
 ```bash
 git clone https://github.com/SMHO179/DroidScope.git
@@ -30,4 +30,4 @@ go run .
 
 ---
 
-**DroidScope** is an open-source project licensed under the [MIT License](LICENSE).
+**DroidScope** [MIT](LICENSE)
