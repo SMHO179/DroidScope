@@ -52,7 +52,7 @@ func parseBattery(data string) (BatteryInfo, error) {
 
 		switch key {
 		case "level":
-			info.Level, _ = strconv.Atoi(value)
+			print("")
 
 		case "status":
 			info.Status, _ = strconv.Atoi(value)
