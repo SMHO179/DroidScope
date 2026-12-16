@@ -25,7 +25,13 @@ A lightweight Android device inspection tool built with Go and ADB.
 ```bash
 git clone https://github.com/SMHO179/DroidScope.git
 cd DroidScope
-go run .
+go run ./cmd/droidscope
+```
+
+To build a standalone binary:
+
+```bash
+go build -o droidscope ./cmd/droidscope
 ```
 
 ---
