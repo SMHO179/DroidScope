@@ -31,16 +31,50 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
           cache: true
 
+      - name: Check formatting
+        shell: bash
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "${unformatted}" ]; then
+            echo "Unformatted files:"
+            echo "${unformatted}"
+            exit 1
+          fi
+
+      - name: Vet
+        run: go vet ./...
+
       - name: Test
         run: go test ./...
+
+      - name: Resolve build metadata
+        id: metadata
+        shell: bash
+        run: |
+          VERSION="$(sed -n 's/^[[:space:]]*version = "\(.*\)"/\1/p' cmd/droidscope/main.go | tr -d '\r' | head -n 1)"
+          if [ -z "${VERSION}" ]; then
+            echo "Could not determine application version from cmd/droidscope/main.go" >&2
+            exit 1
+          fi
+
+          if [[ "${GITHUB_REF_TYPE}" == "tag" && "${GITHUB_REF_NAME}" == v* ]]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            VERSION="${VERSION}-dev"
+          fi
+
+          BUILD_DATE="$(date -u +%Y-%m-%d)"
+
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "build_date=${BUILD_DATE}" >> "$GITHUB_OUTPUT"
 
       - name: Build
         shell: bash
@@ -48,19 +82,21 @@ jobs:
           GOOS: ${{ matrix.goos }}
           GOARCH: amd64
           EXT: ${{ matrix.ext }}
+          VERSION: ${{ steps.metadata.outputs.version }}
+          BUILD_DATE: ${{ steps.metadata.outputs.build_date }}
         run: |
           mkdir -p dist
 
           go build \
             -trimpath \
-            -ldflags="-s -w" \
-            -o "dist/droidscope-${GOOS}-amd64${EXT}" \
+            -ldflags="-s -w -X main.version=${VERSION} -X main.build=${BUILD_DATE}" \
+            -o "dist/droidscope-${VERSION}-${GOOS}-amd64${EXT}" \
             ./cmd/droidscope
 
       - name: Upload Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: droidscope-${{ matrix.goos }}-amd64
+          name: droidscope-${{ steps.metadata.outputs.version }}-${{ matrix.goos }}-amd64
           path: dist/*
 
   release:
@@ -71,13 +107,13 @@ jobs:
 
     steps:
       - name: Download Artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: dist
           merge-multiple: true
 
       - name: Publish Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: dist/*
           generate_release_notes: true
