@@ -15,7 +15,7 @@ type BatteryInfo struct {
 	Level       int
 	Status      int
 	Health      int
-	Temperature float64 
+	Temperature float64
 	Voltage     int
 }
 
