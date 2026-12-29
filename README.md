@@ -30,8 +30,17 @@ Current version: **1.0.0** (see [CHANGELOG.md](CHANGELOG.md)).
 - **Export** — valid JSON (`--json`) and CSV (`--format csv`), no decorations
 - **TUI** — Bubble Tea dashboard with device selector and live monitor view
 
-> Screenshots: _placeholder — capture `droidscope tui` and CLI output and add
-> them here before publishing a release announcement._
+### Screenshots
+
+Captured from DroidScope v1.0.0 running against a real Android 13 device
+over ADB (serial number, model, build ID, product/device names and IP
+addresses redacted):
+
+![droidscope inspect output](docs/screenshots/cli-inspect.png)
+
+![droidscope devices and battery output](docs/screenshots/cli-devices-battery.png)
+
+![droidscope tui dashboard](docs/screenshots/tui-dashboard.png)
 
 ### Requirements
 
