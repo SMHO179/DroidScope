@@ -28,6 +28,9 @@ jobs:
           - os: windows-latest
             goos: windows
             ext: ".exe"
+          - os: macos-latest
+            goos: darwin
+            ext: ""
 
     steps:
       - name: Checkout
@@ -60,9 +63,9 @@ jobs:
         id: metadata
         shell: bash
         run: |
-          VERSION="$(sed -n 's/^[[:space:]]*version = "\(.*\)"/\1/p' cmd/droidscope/main.go | tr -d '\r' | head -n 1)"
+          VERSION="$(sed -n 's/^[[:space:]]*var Version = "\(.*\)"/\1/p' internal/version/version.go | tr -d '\r' | head -n 1)"
           if [ -z "${VERSION}" ]; then
-            echo "Could not determine application version from cmd/droidscope/main.go" >&2
+            echo "Could not determine application version from internal/version/version.go" >&2
             exit 1
           fi
 
@@ -90,7 +93,7 @@ jobs:
 
           go build \
             -trimpath \
-            -ldflags="-s -w -X main.version=${VERSION} -X main.build=${BUILD_DATE}" \
+            -ldflags="-s -w -X github.com/SMHO179/DroidScope/internal/version.Version=${VERSION} -X github.com/SMHO179/DroidScope/internal/version.Build=${BUILD_DATE}" \
             -o "dist/droidscope-${VERSION}-${GOOS}-amd64${EXT}" \
             ./cmd/droidscope
 

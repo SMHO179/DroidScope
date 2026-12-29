@@ -31,10 +31,14 @@ func TestParse(t *testing.T) {
 			raw:  validBatteryDump,
 			want: Info{
 				Level:       87,
+				Scale:       100,
 				Status:      StatusCharging,
 				Health:      HealthGood,
 				Temperature: 31.5,
 				Voltage:     4321,
+				Technology:  "Li-ion",
+				Present:     true,
+				PowerSource: "USB",
 			},
 		},
 		{
@@ -42,10 +46,14 @@ func TestParse(t *testing.T) {
 			raw:  strings.ReplaceAll(validBatteryDump, "\n", "\r\n"),
 			want: Info{
 				Level:       87,
+				Scale:       100,
 				Status:      StatusCharging,
 				Health:      HealthGood,
 				Temperature: 31.5,
 				Voltage:     4321,
+				Technology:  "Li-ion",
+				Present:     true,
+				PowerSource: "USB",
 			},
 		},
 		{
@@ -72,9 +80,9 @@ func TestParse(t *testing.T) {
 			},
 		},
 		{
-			name: "unknown fields ignored",
+			name: "scale/present/technology parsed",
 			raw:  "scale: 100\npresent: true\ntechnology: Li-ion",
-			want: Info{},
+			want: Info{Scale: 100, Present: true, Technology: "Li-ion"},
 		},
 		{
 			name: "malformed lines ignored",

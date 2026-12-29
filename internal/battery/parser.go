@@ -22,6 +22,32 @@ func Parse(raw string) (Info, error) {
 		key := strings.TrimSpace(parts[0])
 		value := strings.TrimSpace(parts[1])
 
+		// Power-source booleans appear before the numeric block on most devices.
+		switch key {
+		case "AC powered":
+			if value == "true" {
+				info.PowerSource = "AC"
+			}
+		case "USB powered":
+			if value == "true" && info.PowerSource == "" {
+				info.PowerSource = "USB"
+			}
+		case "Wireless powered":
+			if value == "true" && info.PowerSource == "" {
+				info.PowerSource = "Wireless"
+			}
+		case "technology":
+			info.Technology = value
+		case "scale":
+			n, err := parseIntField(key, value)
+			if err != nil {
+				return Info{}, err
+			}
+			info.Scale = n
+		case "present":
+			info.Present = value == "true"
+		}
+
 		switch key {
 		case "level":
 			level, err := parseIntField(key, value)

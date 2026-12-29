@@ -2,6 +2,14 @@
 // information retrieval.
 package battery
 
+import "encoding/json"
+
+// MarshalJSON renders Status as its human-readable string.
+func (s Status) MarshalJSON() ([]byte, error) { return json.Marshal(s.String()) }
+
+// MarshalJSON renders Health as its human-readable string.
+func (h Health) MarshalJSON() ([]byte, error) { return json.Marshal(h.String()) }
+
 // Status represents the charging status reported by Android.
 type Status int
 
@@ -75,15 +83,25 @@ func (h Health) String() string {
 }
 
 // Info describes the current state of a device battery.
+// Fields that Android does not expose are left at their zero value and
+// omitted from JSON output.
 type Info struct {
 	// Level is the remaining battery percentage.
-	Level int
+	Level int `json:"level,omitempty"`
+	// Scale is the reported full-scale value (usually 100).
+	Scale int `json:"scale,omitempty"`
 	// Status is the charging status.
-	Status Status
+	Status Status `json:"status"`
 	// Health is the battery health.
-	Health Health
+	Health Health `json:"health"`
 	// Temperature is the battery temperature in degrees Celsius.
-	Temperature float64
+	Temperature float64 `json:"temperature_c,omitempty"`
 	// Voltage is the battery voltage in millivolts.
-	Voltage int
+	Voltage int `json:"voltage_mv,omitempty"`
+	// Technology is the battery chemistry, e.g. "Li-ion" (may be empty).
+	Technology string `json:"technology,omitempty"`
+	// Present reports whether Android reports a battery present.
+	Present bool `json:"present"`
+	// PowerSource is "AC", "USB", "Wireless", or "Battery" when known.
+	PowerSource string `json:"power_source,omitempty"`
 }

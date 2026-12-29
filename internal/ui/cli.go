@@ -55,6 +55,12 @@ func (c *CLI) Battery(info battery.Info) {
 	fmt.Fprintf(c.out, "Health:      %s\n", info.Health)
 	fmt.Fprintf(c.out, "Temperature: %.1f C\n", info.Temperature)
 	fmt.Fprintf(c.out, "Voltage:     %d mV\n", info.Voltage)
+	if info.Technology != "" {
+		fmt.Fprintf(c.out, "Technology:  %s\n", info.Technology)
+	}
+	if info.PowerSource != "" {
+		fmt.Fprintf(c.out, "Power:       %s\n", info.PowerSource)
+	}
 }
 
 // BatteryError prints a battery retrieval failure.
