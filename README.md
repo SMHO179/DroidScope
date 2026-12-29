@@ -51,6 +51,8 @@ addresses redacted):
 
 ### Installation
 
+#### From Source
+
 ```bash
 git clone https://github.com/SMHO179/DroidScope.git
 cd DroidScope
@@ -58,9 +60,39 @@ go build -o droidscope ./cmd/droidscope
 # or: go install ./cmd/droidscope
 ```
 
+#### Prebuilt Binaries
+
 Prebuilt Windows/Linux/macOS binaries are attached to GitHub releases when a
 `v*` tag is pushed (built by GitHub Actions; runtime behaviour is verified on
 Windows — other platforms are cross-compile/CI verified, see Limitations).
+
+Download and install:
+
+```bash
+# macOS (arm64)
+curl -L https://github.com/SMHO179/DroidScope/releases/latest/download/droidscope-darwin-arm64 \
+  -o droidscope && chmod +x droidscope
+
+# macOS (amd64)
+curl -L https://github.com/SMHO179/DroidScope/releases/latest/download/droidscope-darwin-amd64 \
+  -o droidscope && chmod +x droidscope
+
+# Linux (amd64)
+curl -L https://github.com/SMHO179/DroidScope/releases/latest/download/droidscope-linux-amd64 \
+  -o droidscope && chmod +x droidscope
+
+# Windows (amd64)
+curl -L https://github.com/SMHO179/DroidScope/releases/latest/download/droidscope-windows-amd64.exe \
+  -o droidscope.exe
+```
+
+Verify checksums:
+
+```bash
+curl -L https://github.com/SMHO179/DroidScope/releases/latest/download/SHA256SUMS.txt \
+  -o SHA256SUMS.txt
+sha256sum -c SHA256SUMS.txt
+```
 
 ### Usage
 
